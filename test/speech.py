@@ -41,7 +41,7 @@ if __name__ == '__main__':
             if term not in result:
                 raise SystemExit(f'缺少 {term}')
 
-    words = ['Pi', 'Python', 'Subagent', 'GitHub', 'TypeScript']
+    words = ['Pi', 'Subagent', 'GitHub', 'TypeScript', 'Python']
     raw = engine.transcribe(sample('terms.wav'), words)
     corrected = correct_terms(raw, words)
     print(f'{raw} => {corrected}')

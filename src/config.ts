@@ -55,7 +55,7 @@ function seconds(value: unknown, min: number, max: number): number {
 
 export function parseConfig(value: unknown): VoiceConfig {
 	if (!record(value)) throw new Error("voice.json 应为 JSON 对象。");
-	const hotwords = words(value.hotwords === undefined ? ["Pi", "Python", "Subagent", "GitHub", "TypeScript"] : value.hotwords);
+	const hotwords = words(value.hotwords === undefined ? ["Pi", "Subagent", "GitHub", "TypeScript", "Python"] : value.hotwords);
 	const projects = value.projects === undefined ? {} : value.projects;
 	if (!record(projects)) throw new Error("projects 应为项目名到术语数组的映射。");
 	const list = value.rules === undefined ? [] : value.rules;

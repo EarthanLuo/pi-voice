@@ -6,9 +6,9 @@
   "rules": [
     { "from": "拍森", "to": "Python", "when": ["代码", "脚本"] }
   ],
-  "hotwords": ["Pi", "Python", "Subagent", "GitHub", "TypeScript", "TensorFlow", "OpenCV", "Rust", "PyTorch"],
+  "hotwords": ["Pi", "Subagent", "GitHub", "TypeScript", "Python"],
   "projects": {
     "pi-voice": ["Qwen3-ASR", "sherpa-onnx"],
-    "example-project": ["OpenCV", "Rust", "GLB", "data"]
+    "example-project": ["OpenCV", "Rust"]
   }
 }

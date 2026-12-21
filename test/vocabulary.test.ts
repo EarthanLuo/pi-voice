@@ -6,8 +6,8 @@ import { loadConfig } from "../src/config.ts";
 test("only this project's terms and recent draft names join personal words", () => {
 	const terms = vocabulary(loadConfig("voice.example.json").config, "work/PI-VOICE", "我在用 OpenCV 和 OpenCV");
 	assert.deepEqual(terms.slice(0, 3), ["Qwen3-ASR", "sherpa-onnx", "OpenCV"]);
-	assert.ok(terms.includes("OpenCV"));
-	assert.ok(!terms.includes("data"));
+	assert.ok(terms.includes("GitHub"));
+	assert.ok(!terms.includes("Rust"));
 	assert.equal(terms.filter(x => x === "OpenCV").length, 1);
 });
 
