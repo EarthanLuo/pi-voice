@@ -1,4 +1,11 @@
 {
+  "shortcut": "f8",
+  "maxSeconds": 120,
+  "idleSeconds": 120,
+  "normalizeFunctionKeys": true,
+  "rules": [
+    { "from": "拍森", "to": "Python", "when": ["代码", "脚本"] }
+  ],
   "hotwords": ["Pi", "Python", "Subagent", "GitHub", "TypeScript", "TensorFlow", "OpenCV", "Rust", "PyTorch"],
   "projects": {
     "pi-voice": ["Qwen3-ASR", "sherpa-onnx"],

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { createController } from "../src/controller.ts";
+import { parseConfig } from "../src/config.ts";
 
 type Cmd = { type: string; id: number; hotwords?: string[] };
 
@@ -48,7 +49,7 @@ test("F8 starts lazily, shows recording progress, stops, and pastes a result onc
   const worker = workers[0];
   const { id } = worker.sent[0];
   assert.ok(Number.isInteger(id));
-  assert.deepEqual(worker.sent, [{ type: "start", id, hotwords }]);
+  assert.deepEqual(worker.sent, [{ type: "start", id, hotwords, rules: [], normalizeFunctionKeys: true, maxSeconds: 120 }]);
   assert.match(lines.at(-1)!, /准备录音.*F8.*Esc/);
   worker.event({ type: "recording", id });
   worker.event({ type: "level", id, seconds: 4.2, level: 0.65 });
@@ -68,6 +69,32 @@ test("F8 starts lazily, shows recording progress, stops, and pastes a result onc
   assert.equal(lines.at(-1), undefined);
   assert.equal(controller.cancel(), false);
   assert.equal(worker.closes, 0);
+});
+
+test("per-job settings and last successful transcript are isolated from cancellation and disposal", t => {
+  const { controller, workers, pasted } = setup(t);
+  const rules = [{ from: "测试", to: "Test", when: [] }];
+  assert.equal(controller.last, undefined);
+  controller.toggle(["Pi"], parseConfig({ rules, normalizeFunctionKeys: false, maxSeconds: 15, idleSeconds: 0 }));
+  const first = workers[0];
+  assert.deepEqual(first.sent[0], { type: "start", id: 1, hotwords: ["Pi"], rules, normalizeFunctionKeys: false, maxSeconds: 15 });
+  const changes = [{ from: "测试", to: "Test", kind: "direct" }];
+  const result = { raw: "测试", text: "Test", changes };
+  first.event({ type: "result", id: 1, ...result });
+  assert.equal(first.closes, 1);
+  assert.deepEqual(controller.last, result);
+  controller.toggle([]);
+  controller.cancel();
+  workers[1].event({ type: "result", id: 2, text: "stale" });
+  assert.deepEqual(controller.last, result);
+  controller.forget();
+  assert.equal(controller.last, undefined);
+  controller.toggle([]);
+  workers[2].event({ type: "result", id: 3, text: "你好", raw: "\u001b你好" });
+  assert.deepEqual(controller.last, { text: "你好", raw: "你好", changes: [] });
+  assert.deepEqual(pasted, ["Test", "你好"]);
+  controller.dispose();
+  assert.equal(controller.last, undefined);
 });
 
 test("F8 during startup sends one stop, and delayed recording cannot restore the meter", t => {
