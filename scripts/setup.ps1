@@ -1,12 +1,8 @@
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $python = '.venv\Scripts\python.exe'
-if (!(Test-Path $python)) {
-    uv venv --python 3.12 .venv
-    if ($LASTEXITCODE) { throw 'uv venv failed' }
-}
-uv pip install --python $python -r requirements.txt
-if ($LASTEXITCODE) { throw 'Dependency installation failed' }
+uv sync --locked
+if ($LASTEXITCODE) { throw 'uv sync failed' }
 
 $name = 'sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25'
 $archive = "models/$name.tar.bz2"

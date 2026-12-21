@@ -52,7 +52,9 @@ npm run setup
 pi install .
 ```
 
-安装脚本创建独立的 Python 3.12 环境，下载 [sherpa-onnx 的 Qwen3-ASR 0.6B INT8 模型](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2)，校验 SHA-256 后解压到 `models/`。下载中断可重跑。完整压缩包和解压后的文件均保留在本机，不进入 Git。已配置本地包时不用重复 `pi install`。
+Python 依赖由 uv 项目模式管理。`pyproject.toml` 声明直接依赖，`uv.lock` 锁定全部包版本。安装脚本执行 `uv sync --locked`，创建独立的 Python 3.12 环境，再下载 [sherpa-onnx 的 Qwen3-ASR 0.6B INT8 模型](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2)，校验 SHA-256 后解压到 `models/`。下载中断可重跑。完整压缩包和解压后的文件均保留在本机，不进入 Git。已配置本地包时不用重复 `pi install`。
+
+听写时插件直接启动 `.venv` 中的 Python，不调用 uv，也不检查依赖或访问网络。
 
 只有安装依赖和模型需要联网。扩展用标准输入输出连接本地 Python 进程，启动听写后才访问 Windows 默认麦克风。音频只在内存中处理，不读取历史消息，不调用云端模型。发送草稿后，文字按 Pi 当前会话设置处理。
 
