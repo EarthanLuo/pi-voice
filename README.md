@@ -1,67 +1,68 @@
 # pi-voice
 
-在 Windows 版 Pi 终端里用普通话听写。扩展把文字插到当前光标处，不覆盖已有草稿，不自动复制，也不替你发送。
+Mandarin dictation for the Windows Pi terminal. The extension inserts recognized text at the current cursor position without replacing an existing draft, copying to the clipboard automatically, or sending the message for you.
 
-## 使用
+[简体中文](README.zh-CN.md)
 
-1. 在已打开的 Pi 里首次安装或更新插件后，空闲时执行一次 `/reload`。新启动的 Pi 自动加载。
-2. 按 **F8**，等输入框上方出现「录音中」再说话。音量条会随声音变化。
-3. 再按 **F8** 结束。首次转写需要加载模型。按 **Esc** 可以取消本次录音或识别。
-4. 检查草稿里的否定词、数字和专有名词。确认后自行发送。
+## Usage
 
-笔记本可能需要 **Fn + F8**。终端拦截功能键时，可以在空输入框里输入 `/voice` 开始，再输入 `/voice` 结束。有草稿时用快捷键。长录音按停顿和低音量位置分段。
+1. After installing or updating the plugin in a running Pi session, run `/reload` once while Pi is idle. New sessions load the plugin automatically.
+2. Press **F8**, wait for the recording indicator above the editor, and speak. The volume bar responds to your voice.
+3. Press **F8** again to stop. The first transcription loads the local model. Press **Esc** to cancel recording or transcription.
+4. Review negation words, numbers, and proper nouns in the draft. Send the message yourself.
 
-## 设置和纠错
+Laptops may use **Fn + F8**. If the terminal intercepts function keys, type `/voice` in an empty editor to start and type `/voice` again to stop. Use the shortcut when there is existing draft text. Long recordings are segmented at pauses and low-volume points.
 
-在空输入框运行 `/voice-settings`。用 ↑↓ 选择，Enter 打开或切换，Esc 返回。词库、纠错规则和时间设置保存后，下次听写生效。
+## Settings and corrections
 
-- 个人术语适用于所有项目。项目术语只在同名目录生效。选择已有术语可以编辑、移到最前或确认删除。
-- 选择「自定义纠错规则」后输入误听的词和正确写法。直接替换适合不含歧义的误听。条件替换需要填写逗号分隔的关键词。例如将「拍森」改为 `Python`，条件填「脚本，代码」，只有同一句原文里出现任一关键词才替换。保存前会显示规则供确认。规则对所有项目生效。
-- 「功能键规范化」控制 `F八` 到 `F8` 等内置转换，默认开启。关闭不影响模型本来就输出的 `F8`。
-- 最长录音时间可设为 5 至 120 秒。模型空闲释放可设为 0 至 600 秒，0 表示每次结束立即退出。两者默认均为 120 秒。
-- 录音快捷键可选 F1 至 F12。只有改键需要 `/reload` 或重启 Pi。若键被终端拦截或与其他扩展冲突，请换一个键。
+Run `/voice-settings` in an empty editor. Use the arrow keys to move, **Enter** to open or toggle, and **Esc** to go back. Saved vocabulary, correction rules, and timing settings apply to the next dictation.
 
-### 查看上次识别
+- Personal terms apply to every project. Project terms apply only when the working directory name matches the configured project name. Select an existing term to edit it, move it to the front, or confirm its removal.
+- Choose **Custom correction rules** to enter a misheard phrase and the expected text. Direct replacement works for unambiguous mishearings. Conditional replacement asks for comma-separated keywords. For example, map `拍森` to `Python` with keywords `脚本，代码`; the replacement runs only when at least one keyword appears in the same original sentence. You review the rule before saving. Rules apply to every project.
+- **Function-key normalization** enables built-in conversions such as `F八` to `F8`. It is enabled by default. Turning it off does not change `F8` that the model already outputs.
+- Recording duration is 5 to 120 seconds. Idle release is 0 to 600 seconds; `0` exits the model process after every dictation. Both default to 120 seconds.
+- The recording shortcut can be **F1** through **F12**. Only the shortcut requires `/reload` or a Pi restart. Choose another key if the terminal intercepts it or another extension uses it.
 
-运行 `/voice-last` 或在设置中选「最近一次识别」。原文是模型使用术语提示后的识别结果。下方只列出后处理实际改过的词。↑↓ 和 PageUp、PageDown 滚动，Esc 关闭。
+### Inspect the previous recognition
 
-- **A** 添加纠错规则。需要自己输入要保存的词，不会把整段听写写入配置。
-- **C** 主动复制原文到系统剪贴板。系统剪贴板历史和同步设置可能保留副本。
-- **X** 确认清除对照，不删除草稿或已发送消息。
+Run `/voice-last` or choose **Previous recognition** in settings. The raw text shows what the model recognized after applying term hints. The changes list shows only terms that post-processing actually modified. Use the arrow keys, **PageUp**, or **PageDown** to scroll and **Esc** to close.
 
-仅在插件内存中保留最近一次成功听写的文字和改动。下次成功听写会覆盖它。取消或失败不会覆盖。切换会话、重载和退出会清空。没有录音存档开关。
+- **A** adds a correction rule. You type the phrase to save; the whole transcript is never written to the configuration file.
+- **C** explicitly copies the raw text to the system clipboard. OS clipboard history or sync settings may retain a copy.
+- **X** confirms clearing the comparison. It does not delete the draft or any message already sent.
 
-### 配置文件
+The plugin keeps only the latest successful transcription and its changes in memory. The next successful transcription replaces it; cancellations and failures leave it unchanged. Switching sessions, reloading, and exiting clear it. There is no recording archive setting.
 
-面板写入 Pi 用户配置目录的 `voice.json`，默认路径为 `~/.pi/agent/voice.json`。旧版配置可直接沿用，无须覆盖。也可参考 `voice.example.json` 手工编辑。
+### Configuration file
 
-- `rules` 是最多 128 条规则的数组。`from` 和 `to` 是区分大小写的单行文本，最长各 64 字。`when` 为空数组表示直接替换，否则最多填 8 个条件词，每词最长 32 字。
-- 匹配只看原文，靠前的匹配优先。同一起点先选自定义规则，再按原词长度优先选择长词，同词优先选满足条件的规则，其他平局按列表顺序。替换结果不会触发另一轮替换。
+The settings panel writes `voice.json` in the Pi user configuration directory, by default `~/.pi/agent/voice.json`. Existing configuration files remain compatible and need not be replaced. You can also edit the file by hand, using `voice.example.json` as a reference.
 
-- `hotwords` 是常用词列表。设置后替代内置列表。
-- `projects` 按 Pi 当前工作目录的末级目录名匹配，忽略大小写。
-- 识别器优先使用项目术语，再用草稿末尾附近最多 5 个英文标识符和常用词。模型提示空间有限，重要的词放在列表前面。
-- 术语提示不会强制替换。提示包含 `Pi` 或 `GitHub` 时，`backend/terms.py` 还会在明确的软件操作语境中修正少量常见误听，例如「给派安装一个扩展」。没有第二个语言模型改写全文。
+- `rules` is an array of at most 128 rules. `from` and `to` are case-sensitive single-line strings of at most 64 characters each. An empty `when` array means direct replacement; otherwise provide up to 8 keywords of at most 32 characters each.
+- Matching uses the original text only. Earlier matches win. At the same start position, custom rules win over built-in rules, longer source strings win over shorter ones, a matching conditional rule wins over an unconditional rule, and remaining ties follow list order. Replacements never trigger another pass.
+- `hotwords` lists common terms. When present, it replaces the built-in list.
+- `projects` matches the final component of Pi's current working directory, ignoring case.
+- Recognition gives project terms priority, then up to 5 recent English identifiers near the end of the draft, then common terms. The model prompt has limited space, so place important terms first.
+- Term hints improve recognition but do not force replacements. When the hints include `Pi` or `GitHub`, `backend/terms.py` also fixes a few common mishearings in explicit software-operation contexts such as `给派安装一个扩展`. No second language model rewrites the full transcript.
 
-## 安装
+## Installation
 
-需要 Windows x64、Pi、Node.js 22.19 或更高版本、uv 和系统自带的 PowerShell、curl、tar。在包目录执行：
+Requirements are Windows x64, Pi, Node.js 22.19 or newer, uv, and the built-in PowerShell, curl, and tar tools. In the package directory, run:
 
 ```powershell
 npm run setup
 pi install .
 ```
 
-Python 依赖由 uv 项目模式管理。`pyproject.toml` 声明直接依赖，`uv.lock` 锁定全部包版本。安装脚本执行 `uv sync --locked`，创建独立的 Python 3.12 环境，再下载 [sherpa-onnx 的 Qwen3-ASR 0.6B INT8 模型](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2)，校验 SHA-256 后解压到 `models/`。下载中断可重跑。完整压缩包和解压后的文件均保留在本机，不进入 Git。已配置本地包时不用重复 `pi install`。
+Python dependencies use uv project mode. `pyproject.toml` declares direct dependencies, and `uv.lock` pins every package version. The setup script runs `uv sync --locked`, creates a standalone Python 3.12 environment, and downloads the [sherpa-onnx Qwen3-ASR 0.6B INT8 model](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2). It verifies SHA-256 checksums before extracting the model into `models/`. If a download is interrupted, rerun the setup script. The full archive and extracted files stay on this machine and are excluded from Git. If the local package is already configured, you do not need to run `pi install` again.
 
-听写时插件直接启动 `.venv` 中的 Python，不调用 uv，也不检查依赖或访问网络。
+Dictation launches Python from `.venv` directly. It does not invoke uv, check dependencies, or access the network.
 
-只有安装依赖和模型需要联网。扩展用标准输入输出连接本地 Python 进程，启动听写后才访问 Windows 默认麦克风。音频只在内存中处理，不读取历史消息，不调用云端模型。发送草稿后，文字按 Pi 当前会话设置处理。
+The network is used only to install dependencies and the model. The extension communicates with a local Python process over standard input and output, and opens the Windows default microphone only after dictation starts. Audio is processed in memory without reading conversation history or calling cloud models. After you send the draft, the text follows the settings of the current Pi session.
 
-## 检查
+## Checks
 
-- `npm test` 运行状态机、词表、录音设备替身和分段测试，不访问麦克风。
-- `npm run verify` 使用 Windows 本地中文合成语音和真实识别模型，检查否定词与术语。人工合成的测试音频保存在 `outputs/`。
-- 合成测试通过后，运行 `pi --offline --no-session -ne -e ./test/replay.ts`。确认出现 `REPLAY_READY`。输入 `AB`，按左方向键，把光标移到中间。按 F8，等计时到 `0:06` 再按 F8。按 F9 查看草稿。文字应在 A 和 B 之间。再次按 F8，然后按 Esc 和 F9，草稿应保持不变。这个测试入口用合成音频代替麦克风。
+- `npm test` runs state-machine, vocabulary, fake audio-device, and segmentation tests without accessing the microphone.
+- `npm run verify` uses the Windows local Mandarin speech synthesizer and the real recognition model to check negation words and terms. Synthetic test audio is stored in `outputs/`.
+- After the synthetic test passes, run `pi --offline --no-session -ne -e ./test/replay.ts`. Confirm that `REPLAY_READY` appears. Type `AB`, press the left arrow key to move the cursor between the letters, and press F8. Wait until the timer reaches `0:06`, then press F8 again. Press F9 to inspect the draft; the recognized text should appear between A and B. Press F8 again, then Esc, then F9. The draft should remain unchanged. This entry point uses synthetic audio instead of the microphone.
 
-若没有 `/voice`，运行 `pi list` 检查本地包并重启 Pi。若录音失败，检查 Windows 的默认输入设备和「允许桌面应用访问麦克风」。若模型缺失，在包目录重跑 `npm run setup`。
+If `/voice` is missing, run `pi list` to check the local package and restart Pi. If recording fails, check the Windows default input device and allow desktop apps to access the microphone. If the model is missing, rerun `npm run setup` in the package directory.

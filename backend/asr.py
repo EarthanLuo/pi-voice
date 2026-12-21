@@ -166,7 +166,7 @@ def _join_text(parts):
 
 
 class Recognizer:
-    """CPU 离线中文识别器；transcribe 只做内存音频解码，不做 I/O。"""
+    """Offline CPU Mandarin recognizer. `transcribe` decodes in-memory audio without I/O."""
 
     def __init__(self):
         self._engine = _create_engine()
