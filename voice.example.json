@@ -1,0 +1,7 @@
+{
+  "hotwords": ["Pi", "Python", "Subagent", "GitHub", "TypeScript", "TensorFlow", "OpenCV", "Rust", "PyTorch"],
+  "projects": {
+    "pi-voice": ["Qwen3-ASR", "sherpa-onnx"],
+    "example-project": ["OpenCV", "Rust", "GLB", "data"]
+  }
+}

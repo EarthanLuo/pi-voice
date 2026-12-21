@@ -1,0 +1,17 @@
+{
+  "name": "pi-voice",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline Mandarin dictation into the Pi editor on Windows",
+  "pi": { "extensions": ["./index.ts"] },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts && .venv\\Scripts\\python.exe -X utf8 -m unittest discover -s test",
+    "setup": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup.ps1",
+    "verify": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1"
+  }
+}
