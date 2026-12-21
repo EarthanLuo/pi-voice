@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from backend import worker
+from backend.terms import Rule
 
 
 class FakeStdin:
@@ -467,6 +468,178 @@ class WorkerTestCase(unittest.TestCase):
         self.assertTrue(stream.closed)
         self.assertNotIn("decoding", [event["type"] for event in self.out.snapshot()])
 
+    def test_result_reports_raw_text_and_changes(self):
+        log = []
+        recognizer = FakeRecognizer(log, text='把分支推送到给特哈布，按F八结束。')
+        stdin = self.start_worker(lambda: FakeStream(log, level=0.1), lambda: recognizer, log)
+
+        stdin.feed({"type": "start", "id": 80, "hotwords": ["GitHub"]})
+        self.out.wait_event("level", 80)
+        stdin.feed({"type": "stop", "id": 80})
+        result = self.out.wait_event("result", 80)
+
+        self.assertEqual(result["raw"], '把分支推送到给特哈布，按F八结束。')
+        self.assertEqual(result["text"], '把分支推送到 GitHub，按F8结束。')
+        self.assertEqual(result["changes"], [
+            {"from": "给特哈布", "to": "GitHub", "kind": "term"},
+            {"from": "F八", "to": "F8", "kind": "function"},
+        ])
+        self.stop_worker()
+
+    def test_start_applies_custom_rules_and_function_key_switch(self):
+        log = []
+        recognizer = FakeRecognizer(log, text='打开库德，按F八结束。')
+        stdin = self.start_worker(lambda: FakeStream(log, level=0.1), lambda: recognizer, log)
+
+        stdin.feed({
+            "type": "start",
+            "id": 81,
+            "hotwords": [],
+            "rules": [{"from": "库德", "to": "Cursor", "when": []}],
+            "normalizeFunctionKeys": False,
+        })
+        self.out.wait_event("level", 81)
+        stdin.feed({"type": "stop", "id": 81})
+        result = self.out.wait_event("result", 81)
+
+        self.assertEqual(result["raw"], '打开库德，按F八结束。')
+        self.assertEqual(result["text"], '打开Cursor，按F八结束。')
+        self.assertEqual(result["changes"], [{"from": "库德", "to": "Cursor", "kind": "direct"}])
+        self.stop_worker()
+
+    def test_rules_apply_per_job_without_carrying_over(self):
+        log = []
+        recognizer = FakeRecognizer(log, text='给派发消息。给派安装扩展。')
+        stdin = self.start_worker(lambda: FakeStream(log, level=0.1), lambda: recognizer, log)
+
+        stdin.feed({
+            "type": "start",
+            "id": 82,
+            "hotwords": [],
+            "rules": [{"from": "派", "to": "Pi", "when": ["安装"]}],
+        })
+        self.out.wait_event("level", 82)
+        stdin.feed({"type": "stop", "id": 82})
+        first = self.out.wait_event("result", 82)
+        self.assertEqual(first["text"], '给派发消息。给Pi安装扩展。')
+        self.assertEqual(first["raw"], '给派发消息。给派安装扩展。')
+        self.assertEqual(first["changes"], [{"from": "派", "to": "Pi", "kind": "context"}])
+
+        stdin.feed({"type": "start", "id": 83, "hotwords": []})
+        self.out.wait_event("level", 83)
+        stdin.feed({"type": "stop", "id": 83})
+        second = self.out.wait_event("result", 83)
+        self.assertEqual(second["text"], '给派发消息。给派安装扩展。')
+        self.assertEqual(second["raw"], '给派发消息。给派安装扩展。')
+        self.assertEqual(second["changes"], [])
+        self.stop_worker()
+
+    def test_recording_honors_max_seconds(self):
+        log = []
+        stream = FakeStream(log, level=0.1, delay=0.0)
+        recognizer = FakeRecognizer(log, text='五秒')
+        stdin = self.start_worker(lambda: stream, lambda: recognizer, log)
+
+        stdin.feed({"type": "start", "id": 84, "hotwords": [], "maxSeconds": 5})
+        self.out.wait_event("result", 84, timeout=15)
+
+        samples, _ = recognizer.calls[0]
+        self.assertEqual(samples.size, 5 * 16000)
+        levels = [event for event in self.out.snapshot() if event["type"] == "level"]
+        self.assertGreaterEqual(levels[-1]["seconds"], 4.5)
+        self.assertLessEqual(levels[-1]["seconds"], 5.0)
+        self.assertTrue(stream.closed)
+        self.stop_worker()
+
+    def test_invalid_start_options_report_errors_and_worker_stays_alive(self):
+        log = []
+        recognizer = FakeRecognizer(log, text='正常')
+        stdin = self.start_worker(lambda: FakeStream(log, level=0.1), lambda: recognizer, log)
+
+        stdin.feed(
+            {"type": "start", "id": 90, "hotwords": [],
+             "rules": [{"from": "派", "to": "派", "when": []}]},
+            {"type": "start", "id": 91, "hotwords": [], "maxSeconds": 4},
+            {"type": "start", "id": 92, "hotwords": [], "normalizeFunctionKeys": "yes"},
+        )
+        for job_id in (90, 91, 92):
+            error = self.out.wait_event("error", job_id)
+            self.assertTrue(error["message"])
+        self.assertEqual(recognizer.calls, [])
+
+        stdin.feed({"type": "start", "id": 93, "hotwords": []})
+        self.out.wait_event("level", 93)
+        stdin.feed({"type": "stop", "id": 93})
+        result = self.out.wait_event("result", 93)
+        self.assertEqual(result["text"], '正常')
+        self.assertEqual(result["raw"], '正常')
+        self.assertEqual(result["changes"], [])
+        self.stop_worker()
+
+
+class ProtocolTest(unittest.TestCase):
+    def start(self, **extra):
+        return worker.parse_command(json.dumps({"type": "start", "id": 1, "hotwords": [], **extra}))
+
+    def test_legacy_start_uses_defaults(self):
+        command = worker.parse_command('{"type": "start", "id": 1, "hotwords": ["Pi"]}')
+        self.assertEqual(command, worker.Start(1, ("Pi",), (), True, 120))
+
+    def test_accepts_options_and_boundary_values(self):
+        command = self.start(
+            hotwords=["Pi"],
+            rules=[{"from": "库德", "to": "Cursor", "when": ["打开", "使用"]}],
+            normalizeFunctionKeys=False,
+            maxSeconds=5,
+        )
+        self.assertIsInstance(command, worker.Start)
+        self.assertEqual(command.rules, (Rule("库德", "Cursor", ("打开", "使用")),))
+        self.assertFalse(command.normalize_function_keys)
+        self.assertEqual(command.max_seconds, 5)
+
+        max_rule = {"from": "a" * 64, "to": "b" * 64, "when": ["c" * 32] * 8}
+        command = self.start(rules=[max_rule])
+        self.assertIsInstance(command, worker.Start)
+        self.assertEqual(len(command.rules), 1)
+
+        command = self.start(rules=[{"from": f"a{i}", "to": "b", "when": []} for i in range(128)])
+        self.assertIsInstance(command, worker.Start)
+        self.assertEqual(len(command.rules), 128)
+
+        self.assertIsInstance(self.start(maxSeconds=120), worker.Start)
+
+    def test_rejects_invalid_options_with_friendly_errors(self):
+        too_many_rules = [{"from": f"a{i}", "to": "b", "when": []} for i in range(129)]
+        long_text = "a" * 65
+        cases = [
+            {"rules": "派"},
+            {"rules": [1]},
+            {"rules": [{"from": "", "to": "x", "when": []}]},
+            {"rules": [{"from": "x", "to": "", "when": []}]},
+            {"rules": [{"from": "a\nb", "to": "x", "when": []}]},
+            {"rules": [{"from": "x", "to": "y\nz", "when": []}]},
+            {"rules": [{"from": long_text, "to": "x", "when": []}]},
+            {"rules": [{"from": "x", "to": long_text, "when": []}]},
+            {"rules": [{"from": "x", "to": "x", "when": []}]},
+            {"rules": [{"from": "x", "to": "y", "when": "a"}]},
+            {"rules": [{"from": "x", "to": "y", "when": ["a"] * 9}]},
+            {"rules": [{"from": "x", "to": "y", "when": [1]}]},
+            {"rules": [{"from": "x", "to": "y", "when": ["a" * 33]}]},
+            {"rules": [{"from": "x", "to": "y", "when": [""]}]},
+            {"rules": too_many_rules},
+            {"normalizeFunctionKeys": "true"},
+            {"normalizeFunctionKeys": 0},
+            {"maxSeconds": 4},
+            {"maxSeconds": 121},
+            {"maxSeconds": 30.5},
+            {"maxSeconds": "30"},
+            {"maxSeconds": True},
+        ]
+        for extra in cases:
+            with self.subTest(extra=extra):
+                command = self.start(**extra)
+                self.assertIsInstance(command, worker.Invalid)
+                self.assertTrue(command.message)
 
 class EntrypointTest(unittest.TestCase):
     def test_process_exits_zero_on_stdin_eof_without_touching_mic(self):
