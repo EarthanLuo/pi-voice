@@ -8,6 +8,7 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 - Architecture, privacy, security, contribution, third-party notice, and changelog documentation.
 - Windows CI workflow and repository issue and pull-request templates.
+- Roadmap for speech post-processing, history-based vocabulary suggestions, latency measurements, and maintenance workflow.
 
 ## [0.3.0] - 2026-12-21
 

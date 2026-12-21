@@ -75,6 +75,7 @@ Python 依赖由 uv 项目模式管理。`pyproject.toml` 声明直接依赖，`
 - [贡献指南](CONTRIBUTING.md)
 - [安全策略](SECURITY.md)
 - [第三方声明](THIRD_PARTY_NOTICES.md)
+- [后续路线图](docs/ROADMAP.md)
 - [变更日志](CHANGELOG.md)
 
 ## 许可证
