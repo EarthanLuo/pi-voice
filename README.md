@@ -66,3 +66,7 @@ The network is used only to install dependencies and the model. The extension co
 - After the synthetic test passes, run `pi --offline --no-session -ne -e ./test/replay.ts`. Confirm that `REPLAY_READY` appears. Type `AB`, press the left arrow key to move the cursor between the letters, and press F8. Wait until the timer reaches `0:06`, then press F8 again. Press F9 to inspect the draft; the recognized text should appear between A and B. Press F8 again, then Esc, then F9. The draft should remain unchanged. This entry point uses synthetic audio instead of the microphone.
 
 If `/voice` is missing, run `pi list` to check the local package and restart Pi. If recording fails, check the Windows default input device and allow desktop apps to access the microphone. If the model is missing, rerun `npm run setup` in the package directory.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

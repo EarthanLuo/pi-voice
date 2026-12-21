@@ -67,3 +67,7 @@ Python 依赖由 uv 项目模式管理。`pyproject.toml` 声明直接依赖，`
 - 合成测试通过后，运行 `pi --offline --no-session -ne -e ./test/replay.ts`。确认出现 `REPLAY_READY`。输入 `AB`，按左方向键，把光标移到中间。按 F8，等计时到 `0:06` 再按 F8。按 F9 查看草稿。文字应在 A 和 B 之间。再次按 F8，然后按 Esc 和 F9，草稿应保持不变。这个测试入口用合成音频代替麦克风。
 
 若没有 `/voice`，运行 `pi list` 检查本地包并重启 Pi。若录音失败，检查 Windows 的默认输入设备和「允许桌面应用访问麦克风」。若模型缺失，在包目录重跑 `npm run setup`。
+
+## 许可证
+
+MIT，见 [LICENSE](LICENSE)。
