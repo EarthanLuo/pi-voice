@@ -61,11 +61,28 @@ The network is used only to install dependencies and the model. The extension co
 
 ## Checks
 
-- `npm test` runs state-machine, vocabulary, fake audio-device, and segmentation tests without accessing the microphone.
+- `npm test` runs state-machine, vocabulary, fake audio-device, and segmentation tests without accessing the microphone. The GitHub Actions CI runs this test suite and checks the uv lockfile on Windows.
 - `npm run verify` uses the Windows local Mandarin speech synthesizer and the real recognition model to check negation words and terms. Synthetic test audio is stored in `outputs/`.
 - After the synthetic test passes, run `pi --offline --no-session -ne -e ./test/replay.ts`. Confirm that `REPLAY_READY` appears. Type `AB`, press the left arrow key to move the cursor between the letters, and press F8. Wait until the timer reaches `0:06`, then press F8 again. Press F9 to inspect the draft; the recognized text should appear between A and B. Press F8 again, then Esc, then F9. The draft should remain unchanged. This entry point uses synthetic audio instead of the microphone.
 
 If `/voice` is missing, run `pi list` to check the local package and restart Pi. If recording fails, check the Windows default input device and allow desktop apps to access the microphone. If the model is missing, rerun `npm run setup` in the package directory.
+
+## Limitations
+
+- Windows x64 and the Windows default microphone are the supported target. Other platforms are not currently tested.
+- Recognition is tuned for Mandarin and mixed Mandarin-English technical speech. Quality depends on the local model and microphone.
+- Correction consists of hotword hints, a small set of context-limited built-in fixes, and literal user rules. It does not use a second language model to rewrite the transcript.
+- The current interactive UI is in Chinese. Public documentation and code comments are in English, with a Simplified Chinese README.
+- Audio is not archived. Only the latest successful transcript is kept, in memory, for `/voice-last`.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Privacy and data handling](docs/PRIVACY.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [Changelog](CHANGELOG.md)
 
 ## License
 

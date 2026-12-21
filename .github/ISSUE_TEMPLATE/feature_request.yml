@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest a focused improvement or new capability for pi-voice.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep examples generic and do not include real recordings, personal transcripts, `voice.json`, or credentials.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What workflow is missing or awkward today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the user-visible behavior and where it belongs in the plugin.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact and constraints
+      description: Note effects on privacy, audio handling, model downloads, dependencies, compatibility, or configuration format.
+    validations:
+      required: false

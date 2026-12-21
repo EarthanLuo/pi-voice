@@ -1,0 +1,49 @@
+name: Bug report
+description: Report a reproducible problem with pi-voice.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include real microphone recordings, full personal transcripts, `voice.json`, credentials, or machine paths. Use synthetic or redacted examples.
+  - type: input
+    id: version
+    attributes:
+      label: pi-voice version
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Windows version, Pi version, Node.js version, and microphone/input device.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Checks tried
+      description: Include results from `npm test`, `npm run verify`, or the TUI replay after removing sensitive data.
+    validations:
+      required: false

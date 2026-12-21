@@ -62,11 +62,20 @@ Python 依赖由 uv 项目模式管理。`pyproject.toml` 声明直接依赖，`
 
 ## 检查
 
-- `npm test` 运行状态机、词表、录音设备替身和分段测试，不访问麦克风。
+- `npm test` 运行状态机、词表、录音设备替身和分段测试，不访问麦克风。GitHub Actions CI 会在 Windows 上运行这套测试并检查 uv 锁文件。
 - `npm run verify` 使用 Windows 本地中文合成语音和真实识别模型，检查否定词与术语。人工合成的测试音频保存在 `outputs/`。
 - 合成测试通过后，运行 `pi --offline --no-session -ne -e ./test/replay.ts`。确认出现 `REPLAY_READY`。输入 `AB`，按左方向键，把光标移到中间。按 F8，等计时到 `0:06` 再按 F8。按 F9 查看草稿。文字应在 A 和 B 之间。再次按 F8，然后按 Esc 和 F9，草稿应保持不变。这个测试入口用合成音频代替麦克风。
 
 若没有 `/voice`，运行 `pi list` 检查本地包并重启 Pi。若录音失败，检查 Windows 的默认输入设备和「允许桌面应用访问麦克风」。若模型缺失，在包目录重跑 `npm run setup`。
+
+## 更多文档
+
+- [架构](docs/ARCHITECTURE.md)
+- [隐私与数据处理](docs/PRIVACY.md)
+- [贡献指南](CONTRIBUTING.md)
+- [安全策略](SECURITY.md)
+- [第三方声明](THIRD_PARTY_NOTICES.md)
+- [变更日志](CHANGELOG.md)
 
 ## 许可证
 
