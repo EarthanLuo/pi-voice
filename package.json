@@ -12,6 +12,8 @@
   },
   "scripts": {
     "test": "node --test test/*.test.ts && .venv\\Scripts\\python.exe -X utf8 -m unittest discover -s test",
+    "collect": "node scripts/collect.ts",
+    "review": ".venv\\Scripts\\python.exe -E -s -X utf8 -m backend.review",
     "setup": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup.ps1",
     "verify": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1"
   }

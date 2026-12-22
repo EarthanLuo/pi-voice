@@ -49,6 +49,8 @@ The setup script pins Python packages through `uv.lock` and checks the model arc
 
 When changing a dependency, model source, checksum, or download flow, update `THIRD_PARTY_NOTICES.md` and run the relevant checks before merging.
 
+`npm run collect` is a separate opt-in tool. Approved samples and incomplete writes in `%LOCALAPPDATA%\pi-voice\reviews` contain unencrypted audio and text. Never attach them to issue reports or include them in Git. Only use this tool on a private Windows account with trusted local storage. See [retention and cleanup](docs/PRIVACY.md).
+
 Latency traces are local plaintext metadata. Use an opaque `PI_VOICE_TRACE` name, keep `outputs/` private, and share aggregate statistics rather than the trace. The diagnostic is disabled by default. See [data handling](docs/PRIVACY.md).
 
 ## Safe local checks

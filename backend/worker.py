@@ -227,6 +227,9 @@ class Worker:
                 "cpuMs": (process_time() - cpu) * 1000,
                 **{name: (stamp - stop.received) * 1000 for name, stamp in marks.items()},
             }
+        self._result(result, samples)
+
+    def _result(self, result, samples):
         self._emit(result)
 
     def _record(self, job_id, stream, max_samples):

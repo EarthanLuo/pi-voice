@@ -59,6 +59,12 @@ Dictation launches Python from `.venv` directly. It does not invoke uv, check de
 
 The network is used only to install dependencies and the model. The extension communicates with a local Python process over standard input and output, and opens the Windows default microphone only after dictation starts. Audio is processed in memory without reading conversation history or calling cloud models. After you send the draft, the text follows the settings of the current Pi session.
 
+## Optional local review window
+
+Ordinary Pi dictation never saves audio. Run `npm run collect` separately on Windows to measure recognition errors and spoken-language cleanup. After opting into this session, use F8 in the window to start and stop. Correct recognition errors in field ① without removing fillers. Remove only unwanted speech in ②. The second field follows the first until you edit it independently. Optionally list proper nouns once per occurrence, separated by commas. Include unchanged examples too.
+
+Each save requires a separate confirmation. Esc discards the pending sample. The tool writes unencrypted audio and annotations under `%LOCALAPPDATA%\pi-voice\reviews` only after confirmation. It never reads Pi conversations or updates vocabulary. Run `npm run review` for aggregate results without printing transcripts. See [Privacy](docs/PRIVACY.md) for retention and cleanup.
+
 ## Checks
 
 - `npm test` runs state-machine, vocabulary, fake audio-device, and segmentation tests without accessing the microphone. The GitHub Actions CI runs this test suite and checks the uv lockfile on Windows.
@@ -73,7 +79,7 @@ If `/voice` is missing, run `pi list` to check the local package and restart Pi.
 - Recognition is tuned for Mandarin and mixed Mandarin-English technical speech. Quality depends on the local model and microphone.
 - Correction consists of hotword hints, a small set of context-limited built-in fixes, and literal user rules. It does not use a second language model to rewrite the transcript.
 - The current interactive UI is in Chinese. Public documentation and code comments are in English, with a Simplified Chinese README.
-- Audio is not archived. Only the latest successful transcript is kept, in memory, for `/voice-last`.
+- The extension does not archive audio. `/voice-last` uses only the latest successful transcript in memory. The standalone review window is separate.
 
 ## Documentation
 

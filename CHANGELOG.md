@@ -8,6 +8,7 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 
 - Architecture, privacy, security, contribution, third-party notice, and changelog documentation.
 - Windows CI workflow and repository issue and pull-request templates.
+- Standalone Windows sample collection with per-sample confirmation and local aggregate recognition and cleanup metrics. Regular Pi dictation remains memory-only.
 - Opt-in local stop-to-draft latency measurements, a Windows Pi replay driver and a cold/warm JSONL summary script. See [Latency](docs/LATENCY.md).
 - Roadmap for speech post-processing, history-based vocabulary suggestions, latency measurements, and maintenance workflow.
 

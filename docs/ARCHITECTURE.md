@@ -115,6 +115,12 @@ All candidates are computed against the original text. The selected non-overlapp
 - The last successful transcript and its change list remain in controller memory. They are replaced by a newer successful result, cleared by the last-result clear action, and discarded on session switch, reload, and shutdown.
 - Clipboard access happens only when the user explicitly selects the copy action in `/voice-last`.
 
+## Standalone review tool
+
+`npm run collect` runs `scripts/collect.ts` outside Pi. It builds one empty-draft start command with the same configuration and vocabulary code and passes it over stdin to `backend.collect`. The Tk window runs a `ReviewWorker` in a background thread. The normal worker emits text only. The review subclass sends one in-memory `Take` to the window instead. Only the per-sample confirmation handler calls `save_review`. The writer stages an independent directory and renames it after both files close. The window reuses its model during the session and does not measure Pi editor latency.
+
+`npm run review` reads completed samples only. `backend.review` compares raw and corrected text against the verbatim reference, then compares that reference with the user's edited version separately. The character error rate uses summed Levenshtein distance divided by summed reference length, after NFKC normalization, case folding and keeping alphanumeric characters. A drop in filler frequency is an observation, not a classification of intent. No code path uses session history for vocabulary.
+
 ## Extension points
 
 | Change | Files to update | Required checks |
