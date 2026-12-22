@@ -120,7 +120,9 @@ class FakeRecognizer:
         self.error = error
         self.calls = []
 
-    def transcribe(self, samples, hotwords):
+    def transcribe(self, samples, hotwords, *, marks=None):
+        if marks is not None:
+            marks['split'] = time.perf_counter()
         self.log.append(("recognizer", "transcribe"))
         self.calls.append((samples, hotwords))
         if self.error is not None:
@@ -175,6 +177,7 @@ class WorkerTestCase(unittest.TestCase):
         self.assertEqual(kinds[-2:], ["decoding", "result"])
         self.assertEqual({event["id"] for event in events}, {7})
         self.assertEqual(events[-1]["text"], "你好世界")
+        self.assertNotIn('timing', events[-1])
         self.assertIn("你好世界", "".join(self.out.raw_lines))
 
         levels = [event for event in events if event["type"] == "level"]
@@ -199,6 +202,21 @@ class WorkerTestCase(unittest.TestCase):
         self.assertEqual(hotwords, ["派", "Pi"])
 
         self.stop_worker()
+
+    def test_timed_stops_distinguish_model_load_from_reuse(self):
+        stdin = self.start_worker(lambda: FakeStream([]), lambda: FakeRecognizer([]))
+        for job in (1, 2):
+            stdin.feed({'type': 'start', 'id': job})
+            self.out.wait_event('level', job)
+            stdin.feed({'type': 'stop', 'id': job, 'timing': True})
+            timing = self.out.wait_event('result', job)['timing']
+            self.assertEqual(timing['source'], 'replay')
+            self.assertEqual(timing['cold'], job == 1)
+            self.assertGreater(timing['audioMs'], 0)
+            points = [timing[k] for k in ('poll', 'closed', 'loaded', 'split', 'decoded', 'corrected')]
+            self.assertEqual(points, sorted(points))
+            if job == 2:
+                self.assertEqual(timing['closed'], timing['loaded'])
 
     def test_loud_input_clamps_level_to_one(self):
         log = []

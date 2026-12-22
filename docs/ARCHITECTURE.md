@@ -76,6 +76,8 @@ The worker emits one JSON object per line on standard output.
 
 The worker validates incoming fields, rejects unsupported or malformed start options, and stays alive after a rejected job. Unknown or malformed input lines are ignored when they cannot be associated with a job. The protocol is internal, but changes to it must update `src/controller.ts`, `src/worker.ts`, `backend/worker.py`, and their tests together.
 
+With [latency tracing](LATENCY.md) enabled, `src/worker.ts` adds `timing: true` to the manual stop. The worker attaches a `timing` object to the matching successful result. The controller owns the timer for that job. `src/trace.ts` writes only allowlisted metrics after the paste returns, never the result object. Normal jobs retain the original protocol.
+
 ## Recognition and correction
 
 `backend/asr.py` provides one `Recognizer` instance per worker:

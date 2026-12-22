@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
+import { traceEnabled } from "./trace.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const python = join(root, ".venv", "Scripts", "python.exe");
@@ -36,7 +37,10 @@ export function openWorker(onEvent: (event: unknown) => void, onExit: (why: stri
 		onEvent(event);
 	});
 	return {
-		send(command: object) { child.stdin.write(JSON.stringify(command) + "\n"); },
+		send(command: object) {
+			const timed = traceEnabled && "type" in command && command.type === "stop";
+			child.stdin.write(JSON.stringify(timed ? { ...command, timing: true } : command) + "\n");
+		},
 		close,
 	};
 }

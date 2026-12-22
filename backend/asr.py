@@ -1,4 +1,5 @@
 from pathlib import Path
+from time import perf_counter
 
 import numpy as np
 
@@ -171,9 +172,11 @@ class Recognizer:
     def __init__(self):
         self._engine = _create_engine()
 
-    def transcribe(self, samples, hotwords):
+    def transcribe(self, samples, hotwords, *, marks=None):
         audio = np.asarray(samples, dtype=np.float32).reshape(-1)
         bounds = _split_samples(audio)
+        if marks is not None:
+            marks["split"] = perf_counter()
         if not bounds:
             return ""
         hotword_text = _hotword_text(hotwords)

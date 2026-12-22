@@ -35,6 +35,7 @@ Model weights are **not included in this repository**. `scripts/setup.ps1` downl
 - Pi and its `@earendil-works/*` packages are provided by the host Pi installation and are not redistributed by this repository. Consult their upstream licenses.
 - Node.js, npm, uv, and Python are build and runtime tools, not project assets.
 - `scripts/verify.ps1` uses the Windows `System.Speech.Synthesis` voice installed on the test machine to generate synthetic WAV files. No real microphone recording is used.
+- The optional Windows replay driver uses [pywinpty](https://github.com/andfoy/pywinpty) 3.1.2 (MIT) in a separate test environment. It is not bundled or required at runtime. The latency summary uses the Python standard library.
 - The synthetic WAV files and test logs created by developer checks live under ignored `outputs/` and must not be committed.
 
 When adding or updating a dependency, changing the model source or version, or changing the download or extraction flow, update this file together with `uv.lock` and the checksum manifest.

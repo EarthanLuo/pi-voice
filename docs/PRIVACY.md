@@ -40,10 +40,12 @@ The worker receives bounded audio through `sounddevice`. It keeps 16 kHz mono sa
 | Pi process memory | Latest successful `raw`, `text`, and `changes` values | Until the next successful dictation, clear action, reload, session switch, or exit |
 | Package `models/` | Downloaded model files and archive, created by setup | Local developer/user files; excluded from Git |
 | Package `.venv/` | Python packages managed by uv | Local environment; excluded from Git |
-| Package `outputs/` | Synthetic test audio and test logs created by developer checks | Local test artifacts; excluded from Git |
+| Package `outputs/` | Synthetic test audio, test logs and [optional local latency traces](LATENCY.md) | Local artifacts; excluded from Git until you remove them |
 | Your real dictation | Audio buffer only | Discarded after the job; no recording archive |
 
 `voice.json` is plain text. It should not contain secrets, personal recordings, or sensitive transcripts. It is written with a unique temporary file and renamed into place; on platforms that honor file modes, the temporary file is requested with mode `0600`.
+
+The latency diagnostic is off by default. Starting Pi with a valid `PI_VOICE_TRACE` name appends status and timing metadata to `outputs/voice-<name>.jsonl`. This reveals usage, duration, CPU time, model reuse and input source. It does not include wall-clock timestamps, paths, message text, rules, audio or transcripts. The file is not encrypted or automatically rotated. Use an opaque name and a trusted local directory. Closing Pi stops that process from logging. Unset the variable before starting another session. Remove the file yourself when finished.
 
 ## What is not persisted
 

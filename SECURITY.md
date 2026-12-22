@@ -49,6 +49,8 @@ The setup script pins Python packages through `uv.lock` and checks the model arc
 
 When changing a dependency, model source, checksum, or download flow, update `THIRD_PARTY_NOTICES.md` and run the relevant checks before merging.
 
+Latency traces are local plaintext metadata. Use an opaque `PI_VOICE_TRACE` name, keep `outputs/` private, and share aggregate statistics rather than the trace. The diagnostic is disabled by default. See [data handling](docs/PRIVACY.md).
+
 ## Safe local checks
 
 Unit tests use fake audio streams and do not access the microphone. The real-model verification script uses Windows synthetic speech; review it before running it, and do not add personal recordings to the repository.

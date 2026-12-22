@@ -3,6 +3,7 @@ import os
 import sys
 import threading
 from queue import Empty, Queue
+from time import perf_counter, process_time
 from typing import NamedTuple
 
 import numpy as np
@@ -33,6 +34,7 @@ class Start(NamedTuple):
 
 class Stop(NamedTuple):
     id: int
+    received: float | None = None
 
 
 class Invalid(NamedTuple):
@@ -119,7 +121,7 @@ def parse_command(line):
     if kind == "start":
         return _parse_start(job_id, message)
     if kind == "stop":
-        return Stop(job_id)
+        return Stop(job_id, perf_counter() if message.get("timing") is True else None)
     if not isinstance(kind, str):
         return Invalid(job_id, "命令缺少类型")
     return Invalid(job_id, f"不支持的命令：{kind}")
@@ -178,7 +180,7 @@ class Worker:
             self._error(job_id, f"打开麦克风失败：{exc}")
             return
         try:
-            samples = self._record(job_id, stream, SAMPLE_RATE * start.max_seconds)
+            samples, stop, polled = self._record(job_id, stream, SAMPLE_RATE * start.max_seconds)
         except RecordError as exc:
             self._error(job_id, str(exc))
             return
@@ -187,15 +189,24 @@ class Worker:
         if not _has_sound(samples):
             self._error(job_id, "没有录到声音，请检查麦克风权限或输入设备")
             return
+        traced = stop is not None and stop.received is not None
+        cold = self._recognizer is None
         self._emit({"type": "decoding", "id": job_id})
+        cpu = process_time() if traced else 0
+        marks = {"poll": polled, "closed": perf_counter()} if traced else None
         try:
-            if self._recognizer is None:
+            if cold:
                 self._recognizer = self._recognizer_factory()
         except Exception as exc:
             self._error(job_id, f"加载识别模型失败：{exc}")
             return
         try:
-            raw = self._recognizer.transcribe(samples, list(start.hotwords))
+            if marks is not None:
+                marks["loaded"] = perf_counter() if cold else marks["closed"]
+                raw = self._recognizer.transcribe(samples, list(start.hotwords), marks=marks)
+                marks["decoded"] = perf_counter()
+            else:
+                raw = self._recognizer.transcribe(samples, list(start.hotwords))
             text, changes = apply_terms(
                 raw, start.hotwords, start.rules, start.normalize_function_keys
             )
@@ -207,12 +218,23 @@ class Worker:
         if not text:
             self._error(job_id, "没有识别到内容，请再说一次")
             return
-        self._emit({"type": "result", "id": job_id, "text": text, "raw": raw, "changes": changes})
+        result = {"type": "result", "id": job_id, "text": text, "raw": raw, "changes": changes}
+        if marks is not None:
+            marks["corrected"] = perf_counter()
+            result["timing"] = {
+                "source": "mic" if self._stream_factory is _default_stream else "replay",
+                "cold": cold, "audioMs": samples.size * 1000 / SAMPLE_RATE,
+                "cpuMs": (process_time() - cpu) * 1000,
+                **{name: (stamp - stop.received) * 1000 for name, stamp in marks.items()},
+            }
+        self._emit(result)
 
     def _record(self, job_id, stream, max_samples):
         chunks = []
         total = 0
         frames = 0
+        stop = None
+        polled = None
         try:
             try:
                 stream.start()
@@ -244,24 +266,27 @@ class Worker:
                             "level": _level(chunk),
                         }
                     )
-                if self._poll(job_id):
+                stop = self._poll(job_id)
+                if stop or self._exiting:
+                    if stop and stop.received is not None:
+                        polled = perf_counter()
                     break
         finally:
             _close_stream(stream)
-        return np.concatenate(chunks)
+        return np.concatenate(chunks), stop, polled
 
     def _poll(self, job_id):
         while True:
             try:
                 command = self._commands.get_nowait()
             except Empty:
-                return False
+                return None
             if command is _EOF:
                 self._exiting = True
-                return True
+                return None
             if isinstance(command, Stop):
                 if command.id == job_id:
-                    return True
+                    return command
             elif isinstance(command, Start):
                 self._error(command.id, "正在录音，请先结束当前听写")
             else:
